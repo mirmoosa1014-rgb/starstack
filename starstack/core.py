@@ -41,7 +41,9 @@ def combine(frames,method='clipped',threshold=3.):
 
 def measure(target,image):
     if len(target)!=len(image) or not target:raise ValueError('matching nonempty images required')
+    if any(isinstance(v,bool) or not isinstance(v,(int,float)) or not math.isfinite(v) for pixels in (target,image) for v in pixels):raise ValueError("finite numeric pixels required")
     errors=[v-t for v,t in zip(image,target)]
     # Integrated above-background flux; does not clip negative noisy values.
     flux=sum(t-10 for t in target)
+    if flux==0:raise ValueError("nonzero reference flux required for percentage error")
     return dict(rmse=math.sqrt(mean(e*e for e in errors)),bias=mean(errors),flux_error_percent=100*sum(errors)/flux)
